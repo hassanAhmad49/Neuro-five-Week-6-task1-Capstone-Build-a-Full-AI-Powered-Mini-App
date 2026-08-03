@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Compare & Improve — AI Career Assistant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 1000px;">
+    <div class="mb-4">
+      <span class="hero-badge"><i class="bi bi-arrow-left-right"></i> Compare & Improve</span>
+      <h1 class="mt-2">Current vs. AI-Recommended</h1>
+      <p class="text-muted-soft">Side-by-side view of what your resume currently shows versus what the AI suggests, for
+        <strong>{{ record.target_job_title }}</strong>.</p>
+    </div>
+
+    <!-- Skills comparison -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="compare-col current glass-card no-hover">
+          <h6 class="text-uppercase small text-muted-soft mb-3"><i class="bi bi-person-check me-1"></i> Skills Found In Your Resume</h6>
+          {% if analysis.matched_skills %}
+            <div>{% for s in analysis.matched_skills %}<span class="skill-tag matched">{{ s }}</span>{% endfor %}</div>
+          {% else %}
+            <p class="text-muted-soft small mb-0">Not reliably identified in the current resume.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="compare-col suggested glass-card no-hover">
+          <h6 class="text-uppercase small text-muted-soft mb-3"><i class="bi bi-stars me-1"></i> Suggested Skills To Add / Emphasize</h6>
+          {% if analysis.missing_skills %}
+            <div>{% for s in analysis.missing_skills %}<span class="skill-tag missing">{{ s }}</span>{% endfor %}</div>
+          {% else %}
+            <p class="text-muted-soft small mb-0">No additional skills were flagged as missing.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary comparison -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="compare-col current glass-card no-hover">
+          <h6 class="text-uppercase small text-muted-soft mb-3"><i class="bi bi-file-text me-1"></i> Candidate Summary (Derived)</h6>
+          <p class="text-muted-soft small mb-0">{{ analysis.candidate_summary }}</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="compare-col suggested glass-card no-hover">
+          <h6 class="text-uppercase small text-muted-soft mb-3"><i class="bi bi-magic me-1"></i> Suggested Professional Summary</h6>
+          <p class="text-muted-soft small mb-0 fst-italic">{{ analysis.suggested_professional_summary }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project improvements -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="compare-col current glass-card no-hover">
+          <h6 class="text-uppercase small text-muted-soft mb-3"><i class="bi bi-kanban me-1"></i> Current Project Information</h6>
+          <p class="text-muted-soft small mb-0">
+            The original project descriptions could not be reliably reconstructed here. Refer to your
+            uploaded resume directly &mdash; this tool does not fabricate or reproduce your full resume text.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="compare-col suggested glass-card no-hover">
+          <h6 class="text-uppercase small text-muted-soft mb-3"><i class="bi bi-stars me-1"></i> Suggested Project Improvements</h6>
+          {% if analysis.suggested_project_improvements %}
+          <ul class="small text-muted-soft mb-0 ps-3">
+            {% for item in analysis.suggested_project_improvements %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+          {% else %}
+          <p class="text-muted-soft small mb-0">No specific project suggestions were generated.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a href="{{ url_for('analysis.results', analysis_id=record.id) }}" class="btn btn-outline-glass me-2">
+        <i class="bi bi-arrow-left me-1"></i> Back to Results
+      </a>
+      <a href="{{ url_for('report.report', analysis_id=record.id) }}" class="btn btn-gradient">
+        <i class="bi bi-file-earmark-text me-1"></i> View Full Report
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

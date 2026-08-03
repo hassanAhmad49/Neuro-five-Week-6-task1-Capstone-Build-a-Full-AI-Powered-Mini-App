@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}AI Career Assistant{% endblock %}</title>
+<meta name="description" content="AI-powered resume analyzer and job match platform.">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<!-- Google Font (Space Grotesk & Outfit are imported in CSS) -->
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top navbar-3d">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('main.index') }}">
+      <i class="bi bi-compass-fill"></i> AI Career Assistant
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}"><i class="bi bi-house-door"></i> Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.analyzer') }}"><i class="bi bi-file-earmark-arrow-up"></i> Analyzer</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('history.history') }}"><i class="bi bi-clock-history"></i> History</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.testing') }}"><i class="bi bi-clipboard2-check"></i> Testing</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;"></div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show neo-surface" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<footer class="mt-5 neo-surface" style="border-radius: 40px 40px 0 0; border-bottom: none; margin-top: 5rem !important;">
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <h5 class="fw-bold mb-3 display-font"><i class="bi bi-compass-fill" style="color: var(--neon-cyan)"></i> AI Career Assistant</h5>
+        <p class="text-secondary small">AI-powered resume analysis and job matching to help you understand and improve
+          how your resume aligns with the roles you want.</p>
+      </div>
+      <div class="col-md-2">
+        <h6 class="fw-semibold mb-3 text-white">Navigate</h6>
+        <ul class="list-unstyled small footer-links">
+          <li><a href="{{ url_for('main.index') }}" class="text-secondary text-decoration-none hover-white">Home</a></li>
+          <li><a href="{{ url_for('main.analyzer') }}" class="text-secondary text-decoration-none hover-white">Analyzer</a></li>
+          <li><a href="{{ url_for('history.history') }}" class="text-secondary text-decoration-none hover-white">History</a></li>
+          <li><a href="{{ url_for('main.testing') }}" class="text-secondary text-decoration-none hover-white">Testing</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6 class="fw-semibold mb-3 text-white">Privacy</h6>
+        <p class="text-secondary small">Uploaded resumes are processed only for analysis and deleted immediately
+          afterward. Full resume text is never stored in history.</p>
+      </div>
+      <div class="col-md-3">
+        <h6 class="fw-semibold mb-3 text-white">Responsible AI</h6>
+        <p class="text-secondary small">Scores are AI-generated estimates, not guarantees of employment or interview
+          outcomes. Always use human judgment.</p>
+      </div>
+    </div>
+    <hr class="border-secondary-subtle">
+    <p class="text-center text-secondary small mb-0">&copy; 2026 AI Career Assistant &mdash; Built with 3D UI</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

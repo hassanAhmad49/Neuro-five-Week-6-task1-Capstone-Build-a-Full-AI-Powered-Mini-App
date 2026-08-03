@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Testing — AI Career Assistant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 1000px;">
+    <div class="mb-4">
+      <span class="hero-badge"><i class="bi bi-clipboard2-check"></i> Testing</span>
+      <h1 class="mt-2 mb-1">Realistic Test Scenarios</h1>
+      <p class="text-muted-soft mb-0">
+        Five sample scenarios you can run end-to-end through the real analysis pipeline (PDF extraction is
+        skipped here in favor of a short resume snippet, but the prompt, LLM call, JSON parsing, and schema
+        validation stages are identical to the full flow).
+      </p>
+      {% if not llm_configured %}
+      <div class="alert alert-warning mt-3 glass-alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        No LLM API key is configured (provider: <strong>{{ llm_provider }}</strong>). Tests will run in
+        {{ "DEMO MODE" if demo_mode else "a failed state, since demo mode is disabled" }}.
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="row g-4">
+      {% for t in test_scenarios %}
+      <div class="col-12">
+        <div class="glass-card p-4 no-hover" id="test-card-{{ t.id }}">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <span class="badge-soft">Test {{ t.id }}</span>
+              <h5 class="mt-2 mb-0">{{ t.role }}</h5>
+            </div>
+            <button class="btn btn-outline-glass btn-sm run-test-btn"
+                    data-id="{{ t.id }}"
+                    data-role="{{ t.role }}"
+                    data-jd="{{ t.job_description }}"
+                    data-resume="{{ t.resume_snippet }}">
+              <i class="bi bi-play-fill me-1"></i> Run Test
+            </button>
+          </div>
+
+          <div class="row g-3 small">
+            <div class="col-md-6">
+              <div class="text-muted-soft text-uppercase mb-1" style="font-size:0.72rem;">Resume Input (snippet)</div>
+              <p class="mb-0">{{ t.resume_snippet }}</p>
+            </div>
+            <div class="col-md-6">
+              <div class="text-muted-soft text-uppercase mb-1" style="font-size:0.72rem;">Job Description</div>
+              <p class="mb-0">{{ t.job_description }}</p>
+            </div>
+          </div>
+
+          <div id="test-result-{{ t.id }}" class="mt-3"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll(".run-test-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const id = btn.getAttribute("data-id");
+    const resultBox = document.getElementById(`test-result-${id}`);
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Running...';
+    resultBox.innerHTML = `<div class="text-muted-soft small"><i class="bi bi-hourglass-split me-1"></i> Running pipeline...</div>`;
+
+    try {
+      const res = await fetch("/testing/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
+        body: JSON.stringify({
+          role: btn.getAttribute("data-role"),
+          job_description: btn.getAttribute("data-jd"),
+          resume_snippet: btn.getAttribute("data-resume"),
+        }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        resultBox.innerHTML = `
+          <div class="alert alert-success glass-alert mb-0">
+            <div class="d-flex flex-wrap gap-3 mb-2">
+              <span><i class="bi bi-filetype-json me-1"></i> JSON Parsing: <strong>${data.json_parsing_status}</strong></span>
+              <span><i class="bi bi-shield-check me-1"></i> Schema Validation: <strong>${data.schema_validation_status}</strong></span>
+              <span><i class="bi bi-check2-circle me-1"></i> Result: <strong>Success</strong></span>
+              ${data.used_demo_mode ? '<span class="badge-demo">DEMO MODE</span>' : ''}
+            </div>
+            <div class="small"><strong>Overall Score:</strong> ${data.overall_resume_score}% &nbsp; <strong>Match Score:</strong> ${data.job_match_score}%</div>
+            <div class="small mt-1"><strong>Matched:</strong> ${data.matched_skills.join(", ") || "None"}</div>
+            <div class="small"><strong>Missing:</strong> ${data.missing_skills.join(", ") || "None"}</div>
+          </div>`;
+        showToast(`Test ${id} completed successfully.`, "success");
+      } else {
+        resultBox.innerHTML = `
+          <div class="alert alert-danger glass-alert mb-0">
+            <div class="mb-1"><i class="bi bi-x-circle me-1"></i> Result: <strong>Failed</strong> at stage: <strong>${data.stage}</strong></div>
+            <div class="small">${data.error}</div>
+          </div>`;
+        showToast(`Test ${id} failed.`, "danger");
+      }
+    } catch (err) {
+      resultBox.innerHTML = `<div class="alert alert-danger glass-alert mb-0">Network error while running this test.</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-play-fill me-1"></i> Run Test';
+    }
+  });
+});
+</script>
+{% endblock %}

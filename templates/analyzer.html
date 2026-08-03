@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyzer — AI Career Assistant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 900px;">
+    <div class="text-center mb-5">
+      <span class="badge-soft floating-element" style="display:inline-block;"><i class="bi bi-file-earmark-arrow-up" style="color:var(--neon-cyan)"></i> Resume Analyzer</span>
+      <h1 class="mt-4 display-font text-glow">Let's analyze your resume</h1>
+      <p class="text-secondary">Upload a PDF resume, tell us the role you're targeting, and paste the job description.</p>
+    </div>
+
+    <form id="analyzerForm" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <!-- Upload -->
+      <div class="neo-surface p-4 mb-4">
+        <h5 class="mb-3 display-font text-white"><span class="badge-soft me-2" style="background:rgba(188, 19, 254, 0.2); color:var(--neon-purple);">1</span>Upload your resume</h5>
+        <div id="dropzone" class="dropzone">
+          <i class="bi bi-cloud-arrow-up dz-icon d-block mb-2"></i>
+          <p class="mb-1 fw-semibold text-white">Drag & drop your PDF resume here</p>
+          <p class="text-secondary small mb-3">or click to browse — PDF only, max 5&nbsp;MB</p>
+          <button type="button" class="neo-button" style="font-size: 0.9rem;">
+            <i class="bi bi-folder2-open me-1"></i> Browse Files
+          </button>
+          <input type="file" id="resumeInput" name="resume" accept="application/pdf,.pdf" class="d-none" required>
+        </div>
+        <div id="fileInfo" class="mt-3"></div>
+      </div>
+
+      <!-- Job title -->
+      <div class="neo-surface p-4 mb-4">
+        <h5 class="mb-3 display-font text-white"><span class="badge-soft me-2" style="background:rgba(0, 243, 255, 0.2); color:var(--neon-cyan);">2</span>Target job title</h5>
+        <input type="text" class="neo-input" id="targetJobTitle" name="target_job_title"
+               placeholder="e.g. Machine Learning Engineer" maxlength="150" required>
+      </div>
+
+      <!-- Job description -->
+      <div class="neo-surface p-4 mb-4">
+        <h5 class="mb-3 display-font text-white"><span class="badge-soft me-2" style="background:rgba(255, 0, 127, 0.2); color:var(--neon-accent);">3</span>Job description</h5>
+        <textarea class="neo-input" id="jobDescription" name="job_description" rows="8"
+                  maxlength="6000" placeholder="Paste the full job description here..." required></textarea>
+        <div class="d-flex justify-content-between mt-2">
+          <span id="charCounter" class="char-counter text-secondary">0 / 6000 characters</span>
+        </div>
+
+        <div class="mt-4">
+          <p class="small text-secondary mb-3">Or try a sample job description:</p>
+          <div class="d-flex flex-wrap gap-3">
+            <button type="button" class="neo-button sample-chip" style="font-size: 0.8rem; padding: 0.5rem 1rem;" data-title="Machine Learning Engineer"
+              data-jd="We are looking for a Machine Learning Engineer with experience in Python, TensorFlow, deep learning, computer vision, REST APIs, cloud deployment, Docker, and MLOps.">
+              <i class="bi bi-cpu me-1" style="color:var(--neon-cyan)"></i>ML Engineer
+            </button>
+            <button type="button" class="neo-button sample-chip" style="font-size: 0.8rem; padding: 0.5rem 1rem;" data-title="Python Developer"
+              data-jd="Seeking a Python Developer skilled in Flask or Django, REST API design, SQL databases, unit testing, and Git version control.">
+              <i class="bi bi-code-slash me-1" style="color:var(--neon-purple)"></i>Python Developer
+            </button>
+            <button type="button" class="neo-button sample-chip" style="font-size: 0.8rem; padding: 0.5rem 1rem;" data-title="Data Analyst"
+              data-jd="Data Analyst role requiring SQL, Excel, data visualization tools like Tableau or Power BI, and strong statistical analysis skills.">
+              <i class="bi bi-bar-chart me-1" style="color:var(--neon-accent)"></i>Data Analyst
+            </button>
+            <button type="button" class="neo-button sample-chip" style="font-size: 0.8rem; padding: 0.5rem 1rem;" data-title="Frontend Web Developer"
+              data-jd="Frontend Developer needed with strong HTML, CSS, JavaScript, React, and responsive design experience.">
+              <i class="bi bi-window me-1" style="color:var(--neon-cyan)"></i>Frontend Developer
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-4 justify-content-center mt-5">
+        <button type="submit" id="analyzeBtn" class="neo-button neo-button-primary">
+          <i class="bi bi-magic me-2"></i> Analyze Resume
+        </button>
+        <button type="button" id="clearFormBtn" class="neo-button">
+          <i class="bi bi-arrow-counterclockwise me-2"></i> Clear Form
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Processing overlay -->
+<div id="processingOverlay" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+     style="background: rgba(9, 10, 15, 0.9); z-index: 1090; backdrop-filter: blur(10px);">
+  <div class="neo-surface p-4 p-md-5" style="max-width: 560px; width: 92%; max-height: 88vh; overflow-y: auto;">
+    <div class="text-center mb-5">
+      <div class="spinner-border" style="color: var(--neon-cyan); width: 3rem; height: 3rem;" role="status"></div>
+      <h4 class="mt-4 mb-2 display-font text-glow">Analyzing your resume...</h4>
+      <p class="text-secondary small">This usually takes a few seconds.</p>
+    </div>
+    <div id="processSteps"></div>
+  </div>
+</div>
+{% endblock %}

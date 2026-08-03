@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}History — AI Career Assistant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 1000px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="hero-badge"><i class="bi bi-clock-history"></i> Analysis History</span>
+        <h1 class="mt-2 mb-0">Your Past Analyses</h1>
+      </div>
+      {% if records %}
+      <form action="{{ url_for('history.clear_history') }}" method="POST" onsubmit="return confirm('Clear all analysis history? This cannot be undone.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-glass"><i class="bi bi-trash3 me-1"></i> Clear All</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <form method="GET" class="glass-card p-3 mb-4 no-hover">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-6">
+          <input type="text" name="q" value="{{ search_query }}" class="form-control bg-transparent"
+                 placeholder="Search by filename or job title...">
+        </div>
+        <div class="col-md-4">
+          <select name="job_title" id="jobTitleFilter" class="form-select bg-transparent">
+            <option value="">All Job Titles</option>
+            {% for title in all_job_titles %}
+              <option value="{{ title }}" {{ 'selected' if title == job_title_filter else '' }}>{{ title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-gradient w-100"><i class="bi bi-search"></i></button>
+        </div>
+      </div>
+    </form>
+
+    {% if records %}
+    <div class="table-responsive glass-card p-3 no-hover">
+      <table class="table table-borderless align-middle mb-0">
+        <thead>
+          <tr class="text-muted-soft small text-uppercase">
+            <th>Resume</th>
+            <th>Target Role</th>
+            <th>Date</th>
+            <th>Resume Score</th>
+            <th>Match Score</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td><i class="bi bi-file-earmark-pdf text-danger me-1"></i>{{ r.resume_filename }}</td>
+            <td>{{ r.target_job_title }}</td>
+            <td class="small text-muted-soft">{{ r.created_at }}</td>
+            <td><span class="badge-soft">{{ r.overall_resume_score }}%</span></td>
+            <td><span class="badge-soft">{{ r.job_match_score }}%</span></td>
+            <td class="text-end">
+              <a href="{{ url_for('analysis.results', analysis_id=r.id) }}" class="btn btn-sm btn-outline-glass" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              <form action="{{ url_for('history.delete_history', analysis_id=r.id) }}" method="POST" class="d-inline"
+                    onsubmit="return confirm('Delete this analysis?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-glass text-danger" title="Delete">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="glass-card empty-state no-hover">
+      <i class="bi bi-inbox d-block mb-3"></i>
+      <h5>No analysis history yet</h5>
+      <p class="text-muted-soft small">Run your first resume analysis to see it appear here.</p>
+      <a href="{{ url_for('main.analyzer') }}" class="btn btn-gradient mt-2">
+        <i class="bi bi-rocket-takeoff me-1"></i> Analyze a Resume
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

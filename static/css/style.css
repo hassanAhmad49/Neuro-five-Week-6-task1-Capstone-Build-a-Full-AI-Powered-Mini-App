@@ -1,0 +1,384 @@
+/* =========================================================
+   AI Career Assistant — 3D Neumorphism + Neon Glow Design
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Space+Grotesk:wght@400;600;700&display=swap');
+
+:root {
+  --bg-deep: #090a0f;
+  --bg-surface: #13151f;
+  --bg-surface-light: #1c1f2e;
+  
+  --neon-cyan: #00f3ff;
+  --neon-purple: #bc13fe;
+  --neon-accent: #ff007f;
+  
+  --text-primary: #ffffff;
+  --text-secondary: #8b93a5;
+  
+  --shadow-dark: rgba(0, 0, 0, 0.7);
+  --shadow-light: rgba(255, 255, 255, 0.05);
+  
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+  
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+}
+
+body {
+  background-color: var(--bg-deep);
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(188, 19, 254, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.1) 0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .display-font {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+a { text-decoration: none; }
+
+/* ---------- 3D Core Utilities ---------- */
+.neo-surface {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 
+    10px 10px 20px var(--shadow-dark), 
+    -10px -10px 20px var(--shadow-light),
+    inset 1px 1px 2px rgba(255,255,255,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.02);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.neo-surface:hover {
+  transform: translateY(-5px);
+  box-shadow: 
+    15px 15px 30px var(--shadow-dark), 
+    -15px -15px 30px var(--shadow-light),
+    inset 1px 1px 2px rgba(255,255,255,0.08);
+}
+
+.neo-inset {
+  background: var(--bg-deep);
+  border-radius: var(--radius-md);
+  box-shadow: 
+    inset 6px 6px 12px var(--shadow-dark),
+    inset -6px -6px 12px rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0,0,0,0.5);
+}
+
+.neo-button {
+  background: var(--bg-surface-light);
+  color: var(--text-primary);
+  border-radius: var(--radius-pill);
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  padding: 0.8rem 2rem;
+  cursor: pointer;
+  box-shadow: 
+    6px 6px 12px var(--shadow-dark), 
+    -6px -6px 12px var(--shadow-light);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.neo-button:hover {
+  box-shadow: 
+    8px 8px 16px var(--shadow-dark), 
+    -8px -8px 16px var(--shadow-light);
+  transform: translateY(-2px);
+  color: var(--neon-cyan);
+}
+.neo-button:active {
+  box-shadow: 
+    inset 4px 4px 8px var(--shadow-dark),
+    inset -4px -4px 8px rgba(255,255,255,0.03);
+  transform: translateY(2px);
+}
+
+.neo-button-primary {
+  background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+  color: #000;
+  box-shadow: 
+    0 0 15px rgba(0, 243, 255, 0.3),
+    6px 6px 12px var(--shadow-dark);
+}
+.neo-button-primary:hover {
+  color: #fff;
+  box-shadow: 
+    0 0 25px rgba(0, 243, 255, 0.6),
+    8px 8px 16px var(--shadow-dark);
+}
+
+/* ---------- Text Effects ---------- */
+.text-gradient {
+  background: linear-gradient(to right, var(--neon-cyan), var(--neon-purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+}
+
+.text-glow {
+  color: var(--text-primary);
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+}
+
+/* ---------- Navbar (3D Pill) ---------- */
+.navbar-3d {
+  background: rgba(19, 21, 31, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius-pill);
+  margin: 1.5rem auto;
+  width: 95%;
+  max-width: 1200px;
+  box-shadow: 
+    0 10px 30px rgba(0,0,0,0.5),
+    inset 0 1px 1px rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 0.5rem 1.5rem;
+}
+.nav-link {
+  color: var(--text-secondary) !important;
+  font-family: var(--font-display);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 0.5rem 1.2rem !important;
+  transition: all 0.3s ease;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--neon-cyan) !important;
+  background: rgba(0, 243, 255, 0.05);
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5);
+}
+.navbar-brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff !important;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.navbar-brand i { color: var(--neon-purple); text-shadow: 0 0 10px var(--neon-purple); }
+
+/* ---------- Hero Section ---------- */
+.hero-section {
+  padding: 8rem 0 6rem;
+  position: relative;
+}
+.hero-title {
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 1.1;
+  font-weight: 900;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  transform: perspective(1000px) rotateX(10deg);
+  transform-style: preserve-3d;
+}
+.hero-subtitle {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto 3rem;
+}
+.floating-element {
+  animation: float 6s ease-in-out infinite;
+}
+.floating-element.delay-1 { animation-delay: 1s; }
+.floating-element.delay-2 { animation-delay: 2s; }
+
+@keyframes float {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(2deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* ---------- Dropzone / Upload ---------- */
+.dropzone {
+  background: var(--bg-deep);
+  border-radius: var(--radius-xl);
+  padding: 4rem 2rem;
+  text-align: center;
+  box-shadow: 
+    inset 10px 10px 20px var(--shadow-dark),
+    inset -10px -10px 20px rgba(255, 255, 255, 0.02);
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.dropzone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(0, 243, 255, 0.05), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.dropzone.dragover {
+  border-color: var(--neon-cyan);
+  box-shadow: 
+    inset 10px 10px 20px var(--shadow-dark),
+    0 0 30px rgba(0, 243, 255, 0.2);
+}
+.dropzone.dragover::before { opacity: 1; }
+.dz-icon {
+  font-size: 4rem;
+  color: var(--neon-purple);
+  filter: drop-shadow(0 0 10px rgba(188, 19, 254, 0.5));
+  margin-bottom: 1rem;
+}
+
+/* ---------- Forms & Inputs ---------- */
+.neo-input {
+  background: var(--bg-deep);
+  border: none;
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.5rem;
+  box-shadow: 
+    inset 5px 5px 10px var(--shadow-dark),
+    inset -5px -5px 10px rgba(255, 255, 255, 0.02);
+  width: 100%;
+  font-family: var(--font-body);
+  transition: all 0.3s;
+}
+.neo-input:focus {
+  outline: none;
+  box-shadow: 
+    inset 5px 5px 10px var(--shadow-dark),
+    0 0 15px rgba(0, 243, 255, 0.3);
+}
+.neo-input::placeholder { color: var(--text-secondary); }
+
+/* ---------- Process Steps ---------- */
+.process-step {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 5px 5px 10px var(--shadow-dark);
+  opacity: 0.5;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.process-step.active {
+  opacity: 1;
+  transform: scale(1.02);
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  box-shadow: 
+    10px 10px 20px var(--shadow-dark),
+    0 0 20px rgba(0, 243, 255, 0.1);
+}
+.process-step.done { opacity: 0.8; }
+.step-icon {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-deep);
+  box-shadow: inset 3px 3px 6px var(--shadow-dark);
+  font-size: 1.5rem;
+}
+.process-step.active .step-icon {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px var(--neon-cyan);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+}
+.process-step.done .step-icon {
+  color: var(--neon-purple);
+}
+
+/* ---------- 3D Score Rings ---------- */
+.score-ring-wrap {
+  position: relative;
+  width: 180px; height: 180px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow: 
+    15px 15px 30px var(--shadow-dark),
+    -15px -15px 30px var(--shadow-light),
+    inset 5px 5px 10px rgba(255,255,255,0.05);
+  display: flex; align-items: center; justify-content: center;
+}
+.score-ring-wrap::before {
+  content: '';
+  position: absolute; inset: 15px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  box-shadow: inset 8px 8px 16px var(--shadow-dark);
+}
+.score-ring-value {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 900;
+  text-shadow: 0 0 20px rgba(255,255,255,0.5);
+}
+
+/* ---------- Tags & Pills ---------- */
+.skill-tag {
+  display: inline-block;
+  padding: 0.5rem 1.2rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0.3rem;
+  background: var(--bg-surface);
+  box-shadow: 3px 3px 6px var(--shadow-dark), -2px -2px 5px var(--shadow-light);
+}
+.skill-tag.matched {
+  color: #00ff88;
+  border: 1px solid rgba(0, 255, 136, 0.2);
+}
+.skill-tag.missing {
+  color: #ff0055;
+  border: 1px solid rgba(255, 0, 85, 0.2);
+}
+.skill-tag.neutral {
+  color: var(--neon-cyan);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+}
+
+/* ---------- Cards ---------- */
+.stat-card {
+  padding: 2rem;
+  text-align: center;
+}
+.stat-number {
+  font-size: 3.5rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- Custom Scrollbar ---------- */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb {
+  background: var(--bg-surface-light);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--neon-purple); }
+
+/* ---------- Utilities ---------- */
+.text-muted-soft { color: var(--text-secondary) !important; }
+.empty-state { opacity: 0.5; padding: 4rem 2rem; text-align: center; }
+.empty-state i { font-size: 4rem; margin-bottom: 1rem; display: block; }

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Results — AI Career Assistant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 1100px;">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="badge-soft"><i class="bi bi-clipboard2-data" style="color:var(--neon-cyan)"></i> Analysis Results</span>
+        <h1 class="mt-3 mb-1 display-font text-glow">{{ record.target_job_title }}</h1>
+        <p class="text-secondary small mb-0">
+          <i class="bi bi-file-earmark-pdf"></i> {{ record.resume_filename }} &nbsp;&middot;&nbsp;
+          <i class="bi bi-clock"></i> {{ record.created_at }}
+        </p>
+      </div>
+      <div class="d-flex gap-3">
+        <a href="{{ url_for('analysis.comparison', analysis_id=record.id) }}" class="neo-button">
+          <i class="bi bi-arrow-left-right me-2"></i> Compare
+        </a>
+        <a href="{{ url_for('report.report', analysis_id=record.id) }}" class="neo-button neo-button-primary">
+          <i class="bi bi-file-earmark-text me-2"></i> View Report
+        </a>
+      </div>
+    </div>
+
+    <!-- Top statistics -->
+    <div class="row g-4 mb-5 mt-2">
+      <div class="col-6 col-lg-3">
+        <div class="neo-surface stat-card">
+          <div class="score-ring-wrap"><canvas id="overallScoreChart"></canvas>
+            <div class="score-ring-value"><span style="color:#00ff88;">{{ analysis.overall_resume_score }}%</span></div>
+          </div>
+          <p class="small text-secondary fw-semibold mt-4 mb-0">Overall Resume Score</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="neo-surface stat-card">
+          <div class="score-ring-wrap"><canvas id="matchScoreChart"></canvas>
+            <div class="score-ring-value"><span style="color:var(--neon-cyan);">{{ analysis.job_match_score }}%</span></div>
+          </div>
+          <p class="small text-secondary fw-semibold mt-4 mb-0">Job Match Score</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="neo-surface stat-card d-flex flex-column justify-content-center h-100">
+          <div class="stat-number text-glow" style="color: #00ff88;">{{ analysis.matched_skills|length }}</div>
+          <p class="small text-secondary fw-semibold mb-0">Matched Skills</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="neo-surface stat-card d-flex flex-column justify-content-center h-100">
+          <div class="stat-number text-glow" style="color: #ff0055;">{{ analysis.missing_skills|length }}</div>
+          <p class="small text-secondary fw-semibold mb-0">Missing Skills</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Candidate summary -->
+    <div class="neo-surface p-4 mb-4" style="border: 1px solid rgba(0, 243, 255, 0.2);">
+      <div class="d-flex gap-3 align-items-start">
+        <div class="step-icon"><i class="bi bi-person-badge" style="color:var(--neon-cyan)"></i></div>
+        <div>
+          <h5 class="mb-2 display-font text-white">Candidate Summary</h5>
+          <p class="text-secondary mb-0" style="font-size:1.05rem; line-height:1.6;">{{ analysis.candidate_summary }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Matched skills -->
+      <div class="col-md-6">
+        <div class="neo-surface p-4 h-100">
+          <div class="d-flex gap-3 align-items-start mb-4">
+            <div class="step-icon"><i class="bi bi-check2-circle" style="color:#00ff88;"></i></div>
+            <h5 class="mb-0 display-font mt-2 text-white">Matched Skills</h5>
+          </div>
+          {% if analysis.matched_skills %}
+            <div>{% for s in analysis.matched_skills %}<span class="skill-tag matched">{{ s }}</span>{% endfor %}</div>
+          {% else %}
+            <p class="text-secondary small mb-0">No clearly matched skills were identified.</p>
+          {% endif %}
+        </div>
+      </div>
+      <!-- Missing skills -->
+      <div class="col-md-6">
+        <div class="neo-surface p-4 h-100">
+          <div class="d-flex gap-3 align-items-start mb-4">
+            <div class="step-icon"><i class="bi bi-x-circle" style="color:#ff0055;"></i></div>
+            <h5 class="mb-0 display-font mt-2 text-white">Missing Skills</h5>
+          </div>
+          {% if analysis.missing_skills %}
+            <div>{% for s in analysis.missing_skills %}<span class="skill-tag missing">{{ s }}</span>{% endfor %}</div>
+          {% else %}
+            <p class="text-secondary small mb-0">No obviously missing skills were identified.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Strengths / weaknesses -->
+    <div class="accordion mb-4 neo-inset p-3" id="mainAccordion">
+
+      {% macro list_section(id, icon, title, items, open=false) %}
+      <div class="accordion-item neo-surface mb-3" style="border:none; overflow:hidden;">
+        <h2 class="accordion-header">
+          <button class="accordion-button {{ '' if open else 'collapsed' }} bg-transparent text-white display-font" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#{{ id }}" style="box-shadow:none; padding:1.2rem;">
+            <div class="step-icon me-3" style="width:40px; height:40px; font-size:1.2rem;"><i class="bi {{ icon }}" style="color:var(--neon-purple)"></i></div> {{ title }}
+          </button>
+        </h2>
+        <div id="{{ id }}" class="accordion-collapse collapse {{ 'show' if open else '' }}" data-bs-parent="#mainAccordion">
+          <div class="accordion-body border-top" style="border-color: rgba(255,255,255,0.05) !important;">
+            {% if items %}
+            <ul class="mb-0">
+              {% for item in items %}<li class="text-secondary mb-2">{{ item }}</li>{% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-secondary small mb-0">Nothing to show for this section.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endmacro %}
+
+      {{ list_section("strengthsSection", "bi-hand-thumbs-up", "Resume Strengths", analysis.strengths, true) }}
+      {{ list_section("weaknessesSection", "bi-exclamation-triangle", "Areas for Improvement", analysis.weaknesses) }}
+      {{ list_section("atsFoundSection", "bi-search", "ATS Keywords Found", analysis.ats_keywords_found) }}
+      {{ list_section("atsMissingSection", "bi-search-heart", "ATS Keywords Missing", analysis.ats_keywords_missing) }}
+      {{ list_section("recsSection", "bi-lightbulb", "Improvement Recommendations", analysis.improvement_recommendations) }}
+      {{ list_section("projectsSection", "bi-kanban", "Suggested Project Improvements", analysis.suggested_project_improvements) }}
+      {{ list_section("interviewSection", "bi-patch-question", "Suggested Interview Questions", analysis.suggested_interview_questions) }}
+    </div>
+
+    <!-- Suggested summary -->
+    <div class="neo-surface p-4 mb-4">
+      <div class="d-flex gap-3 align-items-start">
+        <div class="step-icon"><i class="bi bi-magic" style="color:var(--neon-purple)"></i></div>
+        <div>
+          <h5 class="mb-2 display-font text-white">Suggested Professional Summary</h5>
+          <p class="text-secondary mb-0 fst-italic">{{ analysis.suggested_professional_summary }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final assessment -->
+    <div class="neo-surface p-4 mb-5" style="border: 1px solid rgba(188, 19, 254, 0.3);">
+      <div class="d-flex gap-3 align-items-start">
+        <div class="step-icon"><i class="bi bi-flag" style="color:var(--neon-purple)"></i></div>
+        <div>
+          <h5 class="mb-2 display-font text-white">Final Assessment</h5>
+          <p class="text-secondary mb-0">{{ analysis.final_assessment }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-secondary small mb-3">
+      <i class="bi bi-info-circle"></i> This analysis is AI-generated guidance based only on the uploaded
+      resume and job description. It does not guarantee employment or interview outcomes.
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  function scoreColor(score) {
+    if (score >= 75) return '#00ff88'; // Neon green
+    if (score >= 50) return '#ffcc00'; // Neon yellow
+    return '#ff0055'; // Neon pink/red
+  }
+
+  function buildRing(canvasId, score) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [score, 100 - score],
+          backgroundColor: [scoreColor(score), 'rgba(255,255,255,0.05)'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        cutout: '78%',
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        animation: { animateRotate: true, duration: 900 }
+      }
+    });
+  }
+
+  buildRing('overallScoreChart', {{ analysis.overall_resume_score }});
+  buildRing('matchScoreChart', {{ analysis.job_match_score }});
+</script>
+{% endblock %}

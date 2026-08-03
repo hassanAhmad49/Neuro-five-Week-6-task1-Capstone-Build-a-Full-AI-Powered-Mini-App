@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}AI Career Assistant — Resume Analyzer & Job Match Platform{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+  <div class="hero-glow"></div>
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="badge-soft floating-element" style="display:inline-block;"><i class="bi bi-stars" style="color:var(--neon-cyan)"></i> AI-Powered Career Guidance</span>
+        <h1 class="hero-title mt-4 floating-element delay-1">
+          <span class="text-glow">Level up your resume</span><br>
+          <span class="text-gradient">Beat the system.</span>
+        </h1>
+        <p class="lead text-muted-soft mb-5" style="max-width: 560px;">
+          Upload your resume, paste a job description, and get a structured, honest, AI-generated
+          breakdown of your match — matched skills, missing keywords, ATS alignment, and practical
+          improvements. No guarantees, just clarity.
+        </p>
+        <div class="d-flex flex-wrap gap-4 mt-4">
+          <a href="{{ url_for('main.analyzer') }}" class="neo-button neo-button-primary neo-surface floating-element delay-2">
+            <i class="bi bi-rocket-takeoff me-2"></i> Analyze My Resume
+          </a>
+          <a href="{{ url_for('main.testing') }}" class="neo-button neo-surface">
+            <i class="bi bi-play-circle me-2"></i> See Example Results
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5 mt-5 mt-lg-0">
+        <div class="neo-surface p-4 floating-element delay-2">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="fw-bold" style="color:var(--neon-purple)"><i class="bi bi-file-earmark-bar-graph me-2"></i> Sample Match</span>
+            <span class="badge-soft" style="color:var(--neon-cyan); border:1px solid rgba(0,243,255,0.3);">Live Preview</span>
+          </div>
+          <div class="d-flex justify-content-around text-center mb-4">
+            <div>
+              <div class="stat-number text-glow" style="color: #00ff88; font-size:2.2rem;">82%</div>
+              <small class="text-secondary fw-semibold">Resume Score</small>
+            </div>
+            <div>
+              <div class="stat-number text-glow" style="color: var(--neon-cyan); font-size:2.2rem;">74%</div>
+              <small class="text-secondary fw-semibold">Job Match</small>
+            </div>
+          </div>
+          <div class="mb-2 small text-secondary">Matched Skills</div>
+          <div class="mb-4">
+            <span class="skill-tag matched">Python</span>
+            <span class="skill-tag matched">REST APIs</span>
+            <span class="skill-tag matched">Docker</span>
+          </div>
+          <div class="mb-2 small text-secondary">Missing Skills</div>
+          <div>
+            <span class="skill-tag missing">Kubernetes</span>
+            <span class="skill-tag missing">MLOps</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Problem / Solution -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-md-6">
+        <div class="neo-inset p-5 h-100">
+          <div class="mb-4 text-glow" style="color:var(--neon-accent); font-size: 2.5rem;"><i class="bi bi-question-circle"></i></div>
+          <h4 class="display-font mb-3">The Problem</h4>
+          <p class="text-secondary mb-0">
+            Job seekers often don't know whether their resume matches a target role, which skills are
+            relevant, what's missing, whether it's ATS-friendly, or how to describe their experience
+            more effectively — leading to guesswork and missed opportunities.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="neo-surface p-5 h-100">
+          <div class="mb-4 text-glow" style="color:var(--neon-cyan); font-size: 2.5rem;"><i class="bi bi-lightbulb"></i></div>
+          <h4 class="display-font mb-3">The Solution</h4>
+          <p class="text-secondary mb-0">
+            AI Career Assistant reads your resume and a target job description, then produces a
+            structured, evidence-based analysis: matched/missing skills, ATS keyword coverage,
+            strengths, weaknesses, and concrete, actionable recommendations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="py-5" style="margin-top: 4rem;">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="display-font text-glow mb-3">Everything you need to improve</h2>
+      <p class="text-secondary">Practical, structured, and grounded only in what's actually in your resume.</p>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ("bi-graph-up-arrow", "Resume & Match Scoring", "Get an overall resume score and a job-match score, both treated as estimates, not guarantees."),
+        ("bi-diagram-3", "Skill Gap Analysis", "See exactly which skills from the job description are matched and which appear to be missing."),
+        ("bi-search", "ATS Keyword Check", "Understand which ATS-relevant keywords appear in your resume and which don't."),
+        ("bi-chat-square-quote", "Improved Summary", "Get a suggested professional summary generated only from your existing resume content."),
+        ("bi-kanban", "Project Improvement Tips", "Receive practical suggestions to sharpen how your project experience is described."),
+        ("bi-patch-question", "Interview Prep", "Get relevant interview questions generated from your actual background."),
+      ] %}
+      {% for icon, title, desc in features %}
+      <div class="col-md-6 col-lg-4">
+        <div class="neo-surface h-100 p-4 d-flex flex-column">
+          <div class="mb-4" style="font-size: 2rem; color:var(--neon-purple); text-shadow: 0 0 10px var(--neon-purple);"><i class="bi {{ icon }}"></i></div>
+          <h5 class="display-font text-white">{{ title }}</h5>
+          <p class="text-secondary small mt-auto mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Tech stack -->
+<section class="py-5 mt-5">
+  <div class="container">
+    <div class="neo-inset p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5">
+          <h3 class="display-font text-glow mb-3" style="color:var(--neon-cyan)">Modern AI Stack</h3>
+          <p class="text-secondary small mb-0">Flask backend, structured-output prompting, Dataclasses + JSON Schema
+            validation, and a custom 3D CSS UI — designed to be modular, secure, and production-minded.</p>
+        </div>
+        <div class="col-lg-7">
+          <div class="d-flex flex-wrap gap-3">
+            {% for tech in ["Python 3.14", "Flask", "Groq / Gemini", "PyPDF", "Dataclasses", "JSON Schema", "SQLite", "Bootstrap 5", "3D Neumorphism"] %}
+              <span class="skill-tag neutral">{{ tech }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5 mb-5 mt-5">
+  <div class="container text-center">
+    <div class="neo-surface p-5" style="border: 1px solid rgba(0, 243, 255, 0.3); box-shadow: 0 0 30px rgba(0,243,255,0.1), inset 0 0 20px rgba(0,243,255,0.05);">
+      <h2 class="display-font mb-4 text-white">Ready to see how your resume measures up?</h2>
+      <p class="text-secondary mb-5">It only takes a resume, a job title, and a job description.</p>
+      <a href="{{ url_for('main.analyzer') }}" class="neo-button neo-button-primary neo-surface" style="font-size: 1.1rem; padding: 1rem 3rem;">
+        <i class="bi bi-rocket-takeoff me-2"></i> Start Free Analysis
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
